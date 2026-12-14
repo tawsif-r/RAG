@@ -1,0 +1,69 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-ink: #0a0c10;
+  --color-panel: #11141b;
+  --color-raised: #181c25;
+  --color-line: #262b37;
+  --color-muted: #8b93a7;
+  --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-ink text-slate-200 antialiased;
+}
+
+/* a faint blueprint grid behind everything */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.025) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+@layer components {
+  .field {
+    @apply rounded-lg border border-line bg-ink px-3 py-1.5 text-sm outline-none transition focus:border-slate-400 disabled:opacity-50;
+  }
+  .btn {
+    @apply cursor-pointer rounded-lg border border-line bg-raised px-3 py-1.5 text-sm transition hover:border-slate-500 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .label {
+    @apply text-[11px] font-semibold uppercase tracking-[0.18em] text-muted;
+  }
+  .answer > * + * {
+    margin-top: 0.7em;
+  }
+  .answer ul {
+    @apply list-disc pl-5;
+  }
+  .answer ol {
+    @apply list-decimal pl-5;
+  }
+  .answer h1,
+  .answer h2,
+  .answer h3 {
+    @apply font-display text-lg;
+  }
+  .answer pre {
+    @apply overflow-x-auto rounded-lg border border-line bg-ink p-3 text-xs;
+  }
+  .answer code {
+    @apply font-mono text-[0.9em];
+  }
+  .answer table {
+    @apply block overflow-x-auto text-sm;
+  }
+  .answer th,
+  .answer td {
+    @apply border border-line px-2 py-1 text-left;
+  }
+}

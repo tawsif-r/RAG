@@ -3,3 +3,12 @@ chroma_*
 chroma
 .DS_Store
 env
+.venv/
+storage/
+node_modules/
+dist/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+*.tsbuildinfo
+._*
