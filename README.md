@@ -1,4 +1,4 @@
-# Vault: a multi-bottle RAG
+# TIKTIKI: a multi-bottle RAG
 
 Ask questions about your own documents. Files are grouped into **bottles** (one per company, client or
 project), and a question is only ever answered from the bottle you are in. (The code calls them boxes.)

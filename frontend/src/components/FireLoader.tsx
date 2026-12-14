@@ -16,9 +16,17 @@ const FRAMES = [
 ]
 
 /** The loading animation: a fire burning inside a box, made from two drawn frames. */
-export default function FireLoader({ size = 80, label = 'Loading' }: { size?: number; label?: string }) {
+interface Props {
+  size?: number
+  label?: string
+  /** Used as a logo: hide it from screen readers instead of announcing a loading state. */
+  decorative?: boolean
+}
+
+export default function FireLoader({ size = 80, label = 'Loading', decorative = false }: Props) {
+  const a11y = decorative ? { 'aria-hidden': true } : { role: 'status', 'aria-label': label }
   return (
-    <span role="status" aria-label={label} className="fire" style={{ width: size }}>
+    <span {...a11y} className="fire" style={{ width: size }}>
       <svg viewBox="315 83 954 769" className="block w-full" aria-hidden="true">
         <path d={BOX} fill="none" stroke="#fdf3b4" strokeWidth={size > 100 ? 1.5 : 1} vectorEffect="non-scaling-stroke" />
       </svg>

@@ -111,3 +111,16 @@ test('the loader shows while an answer is on its way, then goes', async () => {
   await screen.findByText('Done')
   expect(screen.queryByRole('status', { name: 'Searching the bottle' })).toBeNull()
 })
+
+test('the mascot greets an empty chat and leaves once a question is asked', async () => {
+  render(<App />)
+  await waitFor(() => expect((screen.getByLabelText('Model') as HTMLSelectElement).value).toBe('g-flash'))
+  expect(screen.queryByText('retrieval desk')).toBeNull()
+  expect(screen.getByTestId('mascot')).toBeTruthy()
+  expect(screen.queryByRole('status')).toBeNull() // the header fire is a logo, not a loading state
+
+  fireEvent.change(screen.getByLabelText('Question'), { target: { value: 'Falcon code?' } })
+  fireEvent.click(screen.getByText('Ask'))
+  await screen.findByText('Falcon is PELICAN')
+  expect(screen.queryByTestId('mascot')).toBeNull()
+})

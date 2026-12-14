@@ -4,6 +4,7 @@ import { api, chat } from './api'
 import Chat from './components/Chat'
 import Files from './components/Files'
 import FireLoader from './components/FireLoader'
+import Mascot from './components/Mascot'
 import ModelBar, { type ModelState } from './components/ModelBar'
 import Sidebar from './components/Sidebar'
 import SourceDrawer from './components/SourceDrawer'
@@ -191,8 +192,8 @@ export default function App() {
   if (!config) {
     return (
       <div className="grid h-screen place-content-center justify-items-center gap-3 text-muted">
-        {!notice && <FireLoader size={200} label="Opening the vault" />}
-        <p>{notice || 'Opening the vault…'}</p>
+        {!notice && <FireLoader size={200} label="Opening TIKTIKI" />}
+        <p>{notice || 'Opening TIKTIKI…'}</p>
       </div>
     )
   }
@@ -261,8 +262,9 @@ export default function App() {
           />
         </>
       ) : (
-        <main className="col-span-2 grid place-items-center text-muted">
-          Create a bottle to get started.
+        <main className="col-span-2 flex min-h-0 flex-col items-center justify-center gap-4 text-muted">
+          <Mascot />
+          <p>Create a bottle to get started.</p>
         </main>
       )}
       {notice && (

@@ -22,6 +22,14 @@
 - Retrieval eval on *Alice*: right passage in the top 6 for 15/15, first for 9/15.
 - OpenAI, Anthropic and Ollama are tested against fakes only, not the real services.
 
+## UI artwork
+
+Originals are in `docs/art/`. The UI calls a box a **bottle** (code and API keep `box`).
+
+- Fire in a box: loading animation and header logo.
+- Vermillion bottle: bottle cards and chat header.
+- Orc-lizard: empty chat and the "create a bottle" screen.
+
 ## Ideas for later
 
 Local embedder, OCR for scanned PDFs, reranking, rewriting follow-up questions, login and hosting.

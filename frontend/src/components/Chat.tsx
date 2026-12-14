@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import type { Box, Message, Source } from '../types'
 import Answer from './Answer'
 import BottleIcon from './BottleIcon'
+import Mascot from './Mascot'
 import FireLoader from './FireLoader'
 
 interface Props {
@@ -47,10 +48,10 @@ export default function Chat({ box, messages, busy, canSend, onSend, onStop, onC
 
       <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-5">
         {!messages.length && (
-          <p className="mx-auto mt-16 max-w-sm text-center text-muted">
-            <BottleIcon className="mx-auto mb-3 size-24 opacity-80" />
-            {box.chunk_count ? 'Ask a question about the files in this bottle.' : 'This bottle is empty. Add files on the right.'}
-          </p>
+          <div className="flex h-full flex-col items-center justify-center gap-4 text-center text-muted">
+            <Mascot />
+            <p>{box.chunk_count ? 'Ask a question about the files in this bottle.' : 'This bottle is empty. Add files on the right.'}</p>
+          </div>
         )}
         {messages.map((message, i) =>
           message.role === 'user' ? (

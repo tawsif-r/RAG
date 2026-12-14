@@ -41,8 +41,9 @@ export default function ModelBar({
 
   return (
     <header className="col-span-full flex flex-wrap items-center gap-2 border-b border-line bg-panel px-4 py-3">
-      <h1 className="font-display mr-auto text-xl tracking-wide">
-        Vault <span className="label ml-2">retrieval desk</span>
+      <h1 className="font-display mr-auto flex items-center gap-2.5 text-xl tracking-wide">
+        <FireLoader size={44} decorative />
+        TIKTIKI
       </h1>
       <select className="field" aria-label="Provider" value={provider} onChange={(e) => onProvider(e.target.value)}>
         {config.providers.map((p) => (
