@@ -1,5 +1,6 @@
 import type { Keys } from '../keys'
 import type { Config } from '../types'
+import FireLoader from './FireLoader'
 
 export interface ModelState {
   status: 'idle' | 'loading' | 'ok' | 'error'
@@ -50,6 +51,7 @@ export default function ModelBar({
           </option>
         ))}
       </select>
+      {state.status === 'loading' && <FireLoader size={44} label="Loading models" />}
       <select
         className="field max-w-64"
         aria-label="Model"

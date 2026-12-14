@@ -94,3 +94,20 @@ test('switching provider waits for a key, then sends it in a header', async () =
   expect(last.headers['X-Provider-Key']).toBe('sk-test')
   expect(last.body).not.toContain('sk-test')
 })
+
+test('the loader shows while an answer is on its way, then goes', async () => {
+  const fake = globalThis.fetch
+  let reply!: (response: Response) => void
+  vi.stubGlobal('fetch', (url: string, init?: RequestInit) =>
+    url.endsWith('/chat') ? new Promise<Response>((resolve) => (reply = resolve)) : fake(url, init),
+  )
+  render(<App />)
+  await waitFor(() => expect((screen.getByLabelText('Model') as HTMLSelectElement).value).toBe('g-flash'))
+  fireEvent.change(screen.getByLabelText('Question'), { target: { value: 'Falcon code?' } })
+  fireEvent.click(screen.getByText('Ask'))
+  expect(screen.getByRole('status', { name: 'Searching the bottle' })).toBeTruthy()
+
+  reply(stream([['sources', []], ['delta', 'Done'], ['done', null]]))
+  await screen.findByText('Done')
+  expect(screen.queryByRole('status', { name: 'Searching the bottle' })).toBeNull()
+})

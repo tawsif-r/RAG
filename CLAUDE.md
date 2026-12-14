@@ -3,7 +3,8 @@
 ## What this is
 
 A local, single-user RAG app. Documents are grouped into **boxes** (for example one per company).
-Each box is searched on its own. Embeddings come from Gemini; answers come from Gemini, OpenAI,
+Each box is searched on its own.
+The UI and its messages call a box a **bottle**; code, API and database keep the name `box`. Embeddings come from Gemini; answers come from Gemini, OpenAI,
 Anthropic or Ollama.
 
 ## Layout

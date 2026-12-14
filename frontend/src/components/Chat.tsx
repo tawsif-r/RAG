@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 
 import type { Box, Message, Source } from '../types'
 import Answer from './Answer'
+import BottleIcon from './BottleIcon'
+import FireLoader from './FireLoader'
 
 interface Props {
   box: Box
@@ -33,9 +35,9 @@ export default function Chat({ box, messages, busy, canSend, onSend, onStop, onC
   return (
     <main className="flex min-h-0 min-w-0 flex-col">
       <div className="flex items-center gap-3 border-b border-line px-5 py-2.5">
-        <span className="size-2.5 rounded-full bg-(--accent)" />
+        <BottleIcon className="size-9" />
         <h2 className="font-display truncate text-lg">{box.name}</h2>
-        <span className="text-xs text-muted">answers come only from this box</span>
+        <span className="text-xs text-muted">answers come only from this bottle</span>
         {messages.length > 0 && !busy && (
           <button type="button" className="ml-auto cursor-pointer text-xs text-muted hover:text-slate-200" onClick={onClear}>
             Clear chat
@@ -46,7 +48,8 @@ export default function Chat({ box, messages, busy, canSend, onSend, onStop, onC
       <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-5">
         {!messages.length && (
           <p className="mx-auto mt-16 max-w-sm text-center text-muted">
-            {box.chunk_count ? 'Ask a question about the files in this box.' : 'This box is empty. Add files on the right.'}
+            <BottleIcon className="mx-auto mb-3 size-24 opacity-80" />
+            {box.chunk_count ? 'Ask a question about the files in this bottle.' : 'This bottle is empty. Add files on the right.'}
           </p>
         )}
         {messages.map((message, i) =>
@@ -59,7 +62,15 @@ export default function Chat({ box, messages, busy, canSend, onSend, onStop, onC
               {message.content ? (
                 <Answer text={message.content} sources={message.sources ?? []} onCite={onCite} />
               ) : (
-                !message.error && <p className="animate-pulse text-muted">{busy ? 'Searching the box…' : 'Stopped.'}</p>
+                !message.error &&
+                (busy && i === messages.length - 1 ? (
+                  <p className="flex items-center gap-3 text-muted">
+                    <FireLoader size={104} label="Searching the bottle" />
+                    Searching the bottle…
+                  </p>
+                ) : (
+                  <p className="text-muted">Stopped.</p>
+                ))
               )}
               {message.error && <p role="alert" className="mt-2 text-sm text-rose-300">{message.error}</p>}
               <footer className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-line pt-2 text-[11px] text-muted">

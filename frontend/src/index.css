@@ -67,3 +67,57 @@ body::before {
     @apply border border-line px-2 py-1 text-left;
   }
 }
+
+/* Loading fire (components/FireLoader.tsx) */
+.fire {
+  @apply relative inline-block shrink-0 align-middle;
+}
+.fire-frame,
+.fire-frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.fire-frame {
+  filter: drop-shadow(0 0 5px rgb(255 110 20 / 0.55));
+  animation: fire-swap 0.64s linear infinite;
+}
+.fire-frame-b {
+  animation-delay: -0.32s;
+}
+/* the flame stretches and leans from its base */
+.fire-body {
+  transform-origin: 43% 76%;
+  animation: fire-flicker 0.47s ease-in-out infinite alternate;
+}
+.fire-sparks {
+  animation: fire-rise 0.64s ease-out infinite;
+}
+.fire-frame-b .fire-sparks {
+  animation-delay: -0.32s;
+}
+@keyframes fire-swap {
+  0%, 40% { opacity: 1; }
+  50%, 90% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes fire-flicker {
+  0% { transform: scale(1, 0.95) skewX(-2deg); }
+  50% { transform: scale(0.97, 1.04) skewX(1.5deg); }
+  100% { transform: scale(1.02, 1) skewX(-0.5deg); }
+}
+@keyframes fire-rise {
+  0% { transform: translateY(4%); opacity: 1; }
+  50%, 100% { transform: translateY(-5%); opacity: 0.35; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fire-frame,
+  .fire-body,
+  .fire-sparks {
+    animation: none;
+  }
+  .fire-frame-b {
+    display: none;
+  }
+}

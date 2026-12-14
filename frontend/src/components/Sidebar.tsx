@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 
 import type { Box } from '../types'
+import BottleIcon from './BottleIcon'
 
 const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
@@ -30,7 +31,7 @@ export default function Sidebar({ boxes, selectedId, onSelect, onCreate, onRenam
 
   return (
     <aside className="flex min-h-0 flex-col border-r border-line bg-panel/80">
-      <h2 className="label px-4 pt-4 pb-2">Boxes</h2>
+      <h2 className="label px-4 pt-4 pb-2">Bottles</h2>
       <ul className="min-h-0 flex-1 space-y-2 overflow-y-auto px-3">
         {boxes.map((box) => (
           <li
@@ -46,7 +47,7 @@ export default function Sidebar({ boxes, selectedId, onSelect, onCreate, onRenam
               <form onSubmit={rename} className="p-2">
                 <input
                   autoFocus
-                  aria-label="Box name"
+                  aria-label="Bottle name"
                   className="field w-full"
                   maxLength={60}
                   value={editing.name}
@@ -59,18 +60,21 @@ export default function Sidebar({ boxes, selectedId, onSelect, onCreate, onRenam
                 type="button"
                 onClick={() => onSelect(box.id)}
                 aria-current={box.id === selectedId}
-                className="w-full cursor-pointer px-3 pt-2.5 pb-1 text-left"
+                className="flex w-full cursor-pointer items-center gap-2 px-3 pt-2.5 pb-1 text-left"
               >
+                <BottleIcon className="size-11" />
+                <span className="min-w-0">
                 <span className="font-display block truncate text-base">{box.name}</span>
                 <span className="font-mono text-[11px] text-muted">
                   {count(box.document_count, 'file')} · {count(box.chunk_count, 'chunk')}
+                </span>
                 </span>
               </button>
             )}
             <div className="flex justify-end gap-3 px-3 pb-2 text-[11px] text-muted">
               {deleting === box.id ? (
                 <>
-                  <span className="mr-auto text-rose-300">Delete box and files?</span>
+                  <span className="mr-auto text-rose-300">Delete bottle and files?</span>
                   <button type="button" className="cursor-pointer text-rose-300" onClick={() => onDelete(box.id)}>
                     Yes
                   </button>
@@ -99,8 +103,8 @@ export default function Sidebar({ boxes, selectedId, onSelect, onCreate, onRenam
       <form onSubmit={create} className="flex gap-2 border-t border-line p-3">
         <input
           className="field min-w-0 flex-1"
-          placeholder="New box, e.g. Company A"
-          aria-label="New box name"
+          placeholder="New bottle, e.g. Company A"
+          aria-label="New bottle name"
           maxLength={60}
           value={name}
           onChange={(e) => setName(e.target.value)}

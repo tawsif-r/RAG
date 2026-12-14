@@ -1,7 +1,7 @@
-# Vault: a multi-box RAG
+# Vault: a multi-bottle RAG
 
-Ask questions about your own documents. Files are grouped into **boxes** (one per company, client or
-project), and a question is only ever answered from the box you are in.
+Ask questions about your own documents. Files are grouped into **bottles** (one per company, client or
+project), and a question is only ever answered from the bottle you are in. (The code calls them boxes.)
 
 - Upload `.md`, `.txt`, `.pdf` and `.docx` files. Unchanged files are skipped on re-upload.
 - Answers stream in with numbered citations you can open.
@@ -29,7 +29,7 @@ npm --prefix frontend run build
 While working on the UI, run `.venv/bin/python -m rag` and `npm --prefix frontend run dev` in two
 terminals and open http://127.0.0.1:5173.
 
-Create a box, drop files into it, then ask. To try it, upload `data/books/alice_in_wonderland.md`.
+Create a bottle, drop files into it, then ask. To try it, upload `data/books/alice_in_wonderland.md`.
 
 ## Settings
 
@@ -38,7 +38,7 @@ Optional, in `.env` or the environment:
 | Variable | Default | Meaning |
 |---|---|---|
 | `GEMINI_API_KEY` | none | Used for embeddings and Gemini answers if the UI sends no key |
-| `RAG_STORAGE_DIR` | `./storage` | Where boxes, files and vectors are kept |
+| `RAG_STORAGE_DIR` | `./storage` | Where bottles, files and vectors are kept |
 | `RAG_TOP_K` | `6` | Passages sent to the model |
 | `RAG_MIN_SCORE` | none | Drop passages below this cosine similarity |
 | `RAG_PORT` | `8000` | Backend port |

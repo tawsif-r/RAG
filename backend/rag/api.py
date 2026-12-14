@@ -175,7 +175,7 @@ def create_app(
             yield sse("sources", pipeline.source_dicts(hits))
             try:
                 if not box.chunk_count:
-                    yield sse("delta", "This box has no documents yet. Add some files first.")
+                    yield sse("delta", "This bottle has no documents yet. Add some files first.")
                 else:
                     messages = pipeline.build_messages(body.question, hits, history)
                     for text in provider.stream(body.model, pipeline.SYSTEM_PROMPT, messages, key):

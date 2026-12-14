@@ -1,18 +1,20 @@
 import { useState, type DragEvent } from 'react'
 
 import type { Doc, Upload } from '../types'
+import FireLoader from './FireLoader'
 
 const ACCEPT = '.md,.txt,.pdf,.docx'
 
 interface Props {
   documents: Doc[]
+  loading: boolean
   uploads: Upload[]
   onUpload: (files: File[]) => void
   onDelete: (id: string) => void
   onDismiss: (id: number) => void
 }
 
-export default function Files({ documents, uploads, onUpload, onDelete, onDismiss }: Props) {
+export default function Files({ documents, loading, uploads, onUpload, onDelete, onDismiss }: Props) {
   const [over, setOver] = useState(false)
 
   function drop(event: DragEvent) {
@@ -50,18 +52,21 @@ export default function Files({ documents, uploads, onUpload, onDelete, onDismis
       </label>
       <ul className="min-h-0 flex-1 space-y-2 overflow-y-auto p-3 text-sm">
         {uploads.map((upload) => (
-          <li key={upload.id} className="rounded-lg border border-line bg-raised px-3 py-2">
-            <p className="truncate">{upload.name}</p>
-            {upload.state === 'indexing' ? (
-              <p className="animate-pulse text-[11px] text-(--accent)">Indexing… large files can take minutes</p>
-            ) : (
-              <p role="alert" className="text-[11px] text-rose-300">
-                {upload.error}{' '}
-                <button type="button" className="cursor-pointer underline" onClick={() => onDismiss(upload.id)}>
-                  Dismiss
-                </button>
-              </p>
-            )}
+          <li key={upload.id} className="flex items-center gap-2 rounded-lg border border-line bg-raised px-3 py-2">
+            {upload.state === 'indexing' && <FireLoader size={60} label={`Indexing ${upload.name}`} />}
+            <div className="min-w-0 flex-1">
+              <p className="truncate">{upload.name}</p>
+              {upload.state === 'indexing' ? (
+                <p className="text-[11px] text-(--accent)">Indexing… large files can take minutes</p>
+              ) : (
+                <p role="alert" className="text-[11px] text-rose-300">
+                  {upload.error}{' '}
+                  <button type="button" className="cursor-pointer underline" onClick={() => onDismiss(upload.id)}>
+                    Dismiss
+                  </button>
+                </p>
+              )}
+            </div>
           </li>
         ))}
         {documents.map((doc) => (
@@ -84,7 +89,11 @@ export default function Files({ documents, uploads, onUpload, onDelete, onDismis
             </p>
           </li>
         ))}
-        {!documents.length && !uploads.length && <li className="text-center text-xs text-muted">No files yet.</li>}
+        {!documents.length && !uploads.length && (
+          <li className="text-center text-xs text-muted">
+            {loading ? <FireLoader size={72} label="Loading files" /> : 'No files yet.'}
+          </li>
+        )}
       </ul>
     </aside>
   )

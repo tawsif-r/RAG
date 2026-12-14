@@ -103,7 +103,7 @@ class Registry:
         with self._connect() as db:
             row = db.execute(f"{self._BOX_QUERY} WHERE b.id = ? GROUP BY b.id", (box_id,)).fetchone()
         if row is None:
-            raise NotFoundError("Box not found.")
+            raise NotFoundError("Bottle not found.")
         return Box(**row)
 
     def create_box(
@@ -119,7 +119,7 @@ class Registry:
                      chunk_size, chunk_overlap, _now()),
                 )
         except sqlite3.IntegrityError:
-            raise ConflictError(f"A box called '{name}' already exists.") from None
+            raise ConflictError(f"A bottle called '{name}' already exists.") from None
         return self.get_box(box_id)
 
     def rename_box(self, box_id: str, name: str) -> Box:
@@ -128,7 +128,7 @@ class Registry:
             with self._connect() as db:
                 db.execute("UPDATE boxes SET name = ? WHERE id = ?", (name, box_id))
         except sqlite3.IntegrityError:
-            raise ConflictError(f"A box called '{name}' already exists.") from None
+            raise ConflictError(f"A bottle called '{name}' already exists.") from None
         return self.get_box(box_id)
 
     def delete_box(self, box_id: str) -> None:

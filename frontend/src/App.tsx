@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { api, chat } from './api'
 import Chat from './components/Chat'
 import Files from './components/Files'
+import FireLoader from './components/FireLoader'
 import ModelBar, { type ModelState } from './components/ModelBar'
 import Sidebar from './components/Sidebar'
 import SourceDrawer from './components/SourceDrawer'
@@ -188,7 +189,12 @@ export default function App() {
   }
 
   if (!config) {
-    return <p className="p-8 text-muted">{notice || 'Opening the vault…'}</p>
+    return (
+      <div className="grid h-screen place-content-center justify-items-center gap-3 text-muted">
+        {!notice && <FireLoader size={200} label="Opening the vault" />}
+        <p>{notice || 'Opening the vault…'}</p>
+      </div>
+    )
   }
 
   return (
@@ -241,6 +247,7 @@ export default function App() {
           />
           <Files
             documents={documents[selected.id] ?? []}
+            loading={!documents[selected.id] && !notice}
             uploads={uploads.filter((u) => u.boxId === selected.id)}
             onUpload={(files) => void upload(selected.id, files)}
             onDismiss={(id) => setUploads((all) => all.filter((u) => u.id !== id))}
@@ -255,7 +262,7 @@ export default function App() {
         </>
       ) : (
         <main className="col-span-2 grid place-items-center text-muted">
-          Create a box to get started.
+          Create a bottle to get started.
         </main>
       )}
       {notice && (
