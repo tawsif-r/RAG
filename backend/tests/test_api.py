@@ -62,3 +62,46 @@ def test_upload_limit(client):
 def test_empty_box_does_not_call_the_model(client):
     result = ask(client, make_box(client, "A"), "anything", model="boom", headers={"X-Provider-Key": "k"})
     assert "no documents" in result["answer"] and not result["errors"]
+
+
+def test_health_reports_box_count(client):
+    assert client.get("/api/health").json() == {"status": "ok", "boxes": 0}
+    make_box(client, "Company A")
+    assert client.get("/api/health").json() == {"status": "ok", "boxes": 1}
+
+
+def test_retrieve_returns_context_sources_and_scores(client):
+    box = make_box(client, "Company A")
+    upload(client, box, "policy.md", "Customers can return eligible products within 7 days.")
+    resp = client.post(
+        "/api/retrieve",
+        json={"company_id": box, "query": "return policy", "language": "en", "top_k": 3},
+    )
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["success"] is True
+    assert "7 days" in data["context"]
+    assert data["sources"] == ["policy.md"]
+    assert len(data["scores"]) == 1
+
+
+def test_retrieve_isolated_per_company(client):
+    box_a = make_box(client, "Company A")
+    box_b = make_box(client, "Company B")
+    upload(client, box_a, "a.md", "Company A warranty is 12 months.")
+    upload(client, box_b, "b.md", "Company B secret discount code is VIP99.")
+
+    resp_a = client.post("/api/retrieve", json={"company_id": box_a, "query": "discount code"})
+    assert resp_a.status_code == 200
+    assert "VIP99" not in resp_a.json()["context"]
+    assert resp_a.json()["sources"] == ["a.md"]
+
+
+def test_retrieve_empty_box_and_validation(client):
+    empty_box = make_box(client, "Empty")
+    empty_resp = client.post("/api/retrieve", json={"company_id": empty_box, "query": "anything"})
+    assert empty_resp.status_code == 200
+    assert empty_resp.json() == {"success": True, "context": "", "sources": [], "scores": []}
+
+    assert client.post("/api/retrieve", json={"company_id": "unknown-id", "query": "hi"}).status_code == 404
+    assert client.post("/api/retrieve", json={"company_id": empty_box, "query": "   "}).status_code == 422

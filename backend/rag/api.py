@@ -50,6 +50,25 @@ class ChatBody(BaseModel):
     history: list[Turn] = Field(default_factory=list, max_length=40)
 
 
+class HealthResponse(BaseModel):
+    status: str
+    boxes: int
+
+
+class RetrieveBody(BaseModel):
+    company_id: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=64)]
+    query: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=4000)]
+    language: str | None = Field(default=None, max_length=16)
+    top_k: int | None = Field(default=None, ge=1, le=20)
+
+
+class RetrieveResponse(BaseModel):
+    success: bool
+    context: str
+    sources: list[str]
+    scores: list[float]
+
+
 def sse(event: str, data: object) -> str:
     return f"event: {event}\ndata: {json.dumps(data)}\n\n"
 
@@ -95,6 +114,10 @@ def create_app(
         return embedder_factory(
             box.embedding_model, box.embedding_dim, header or settings.gemini_api_key
         )
+
+    @app.get("/api/health", response_model=HealthResponse, summary="Health check")
+    def health():
+        return HealthResponse(status="ok", boxes=len(registry.list_boxes()))
 
     @app.get("/api/config")
     def config():
@@ -157,6 +180,27 @@ def create_app(
     @app.delete("/api/boxes/{box_id}/documents/{doc_id}", status_code=204)
     def delete_document(box_id: str, doc_id: str):
         library.delete_document(box_id, doc_id)
+
+    @app.post("/api/retrieve", response_model=RetrieveResponse, summary="Retrieve context for a company")
+    def retrieve_context(body: RetrieveBody, x_gemini_key: Key = None):
+        box = registry.get_box(body.company_id)
+        if not box.chunk_count:
+            return RetrieveResponse(success=True, context="", sources=[], scores=[])
+        hits = pipeline.retrieve(
+            store,
+            embedder_for(box, x_gemini_key),
+            box.id,
+            body.query,
+            [],
+            body.top_k or settings.top_k,
+            settings.min_score,
+        )
+        return RetrieveResponse(
+            success=True,
+            context="\n\n".join(hit.text for hit in hits),
+            sources=list(dict.fromkeys(hit.filename for hit in hits)),
+            scores=[round(hit.score, 4) for hit in hits],
+        )
 
     @app.post("/api/boxes/{box_id}/chat")
     def chat(box_id: str, body: ChatBody, x_gemini_key: Key = None, x_provider_key: Key = None):
