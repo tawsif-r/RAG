@@ -65,3 +65,54 @@ def test_data_survives_a_restart(client, settings, embedder):
     upload(client, box, "a.md", "persistent osprey")
     again = TestClient(create_app(settings, lambda *a: embedder, {"fake": FakeProvider()}))
     assert "osprey" in ask(again, box, "osprey")["answer"]
+
+
+def test_csv_and_xlsx_upload_retrieve_and_isolation(client, embedder):
+    import io
+    import json
+    from openpyxl import Workbook
+
+    box_a = make_box(client, "CompanyA")
+    box_b = make_box(client, "CompanyB")
+
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Catalog"
+    ws.append(["Product", "Price"])
+    ws.append(["Widget Alpha", 500])
+    buf = io.BytesIO()
+    wb.save(buf)
+
+    res_a = client.post(
+        f"/api/boxes/{box_a}/documents",
+        files={"file": ("catalog.xlsx", buf.getvalue(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")},
+    )
+    assert res_a.status_code == 200 and res_a.json()["status"] == "ready"
+
+    # Duplicate upload skips re-embedding
+    calls_before = embedder.document_calls
+    res_dup = client.post(
+        f"/api/boxes/{box_a}/documents",
+        files={"file": ("catalog.xlsx", buf.getvalue(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")},
+    )
+    assert res_dup.status_code == 200 and embedder.document_calls == calls_before
+
+    # Box B has its own CSV
+    res_b = upload(client, box_b, "other.csv", "Name,Role\nSadia,Support\n")
+    assert res_b["status"] == "ready"
+
+    ret_a = client.post("/api/retrieve", json={"company_id": box_a, "query": "Widget Alpha", "top_k": 3})
+    assert ret_a.status_code == 200
+    body_a = ret_a.json()
+    assert "Sheet: Catalog" in body_a["context"]
+    assert "Widget Alpha" in body_a["context"]
+    assert "Sadia" not in body_a["context"]
+    assert body_a["sources"] == ["catalog.xlsx"]
+
+    chat_a = ask(client, box_a, "Widget Alpha")
+    sources_line = next(
+        line for line in chat_a["raw"].splitlines() if line.startswith("data: ")
+    )
+    sources_payload = json.loads(sources_line.removeprefix("data: "))
+    assert sources_payload[0]["sheet"] == "Catalog"
+    assert sources_payload[0]["page"] is None

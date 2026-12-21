@@ -61,7 +61,12 @@ class Library:
         # Everything that can fail remotely is done; only now touch stored data.
         ids = [f"{doc_id}:{digest[:16]}:{i}" for i in range(len(chunks))]
         metadatas = [
-            {"doc_id": doc_id, "filename": filename, **({"page": c.page} if c.page else {})}
+            {
+                "doc_id": doc_id,
+                "filename": filename,
+                **({"page": c.page} if c.page is not None else {}),
+                **({"sheet": c.sheet} if c.sheet else {}),
+            }
             for c in chunks
         ]
         old_ids = set(self.store.document_ids(box.id, doc_id)) - set(ids)

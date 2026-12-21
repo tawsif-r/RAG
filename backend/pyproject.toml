@@ -18,6 +18,8 @@ dependencies = [
   "python-dotenv",
   "pypdf>=7",
   "python-docx>=1.2",
+  "openpyxl>=3.1",
+  "charset-normalizer>=3",
   "langchain-text-splitters>=0.3",
 ]
 
