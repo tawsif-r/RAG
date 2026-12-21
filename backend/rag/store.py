@@ -15,6 +15,7 @@ class Hit:
     filename: str
     page: int | None
     score: float  # cosine similarity
+    sheet: str | None = None
 
 
 class VectorStore:
@@ -58,7 +59,13 @@ class VectorStore:
             include=["documents", "metadatas", "distances"],
         )
         return [
-            Hit(text=text, filename=meta["filename"], page=meta.get("page"), score=1.0 - distance)
+            Hit(
+                text=text,
+                filename=meta["filename"],
+                page=meta.get("page"),
+                score=1.0 - distance,
+                sheet=meta.get("sheet"),
+            )
             for text, meta, distance in zip(
                 result["documents"][0], result["metadatas"][0], result["distances"][0]
             )

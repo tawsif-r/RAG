@@ -19,9 +19,9 @@ _DISCOUNT_TERMS = ("discount", "discounts", "promo", "promotion", "promotions", 
 
 
 def _merge_hits(primary: list[Hit], secondary: list[Hit], k: int) -> list[Hit]:
-    seen: dict[tuple[str, int | None, str], Hit] = {}
+    seen: dict[tuple[str, int | None, str | None, str], Hit] = {}
     for hit in [*primary, *secondary]:
-        key = (hit.filename, hit.page, hit.text)
+        key = (hit.filename, hit.page, hit.sheet, hit.text)
         existing = seen.get(key)
         if existing is None or hit.score > existing.score:
             seen[key] = hit
@@ -57,7 +57,11 @@ def build_messages(
 ) -> list[dict[str, str]]:
     blocks = []
     for n, hit in enumerate(hits, 1):
-        where = f"{hit.filename}, page {hit.page}" if hit.page else hit.filename
+        where = hit.filename
+        if hit.page:
+            where = f"{where}, page {hit.page}"
+        if hit.sheet:
+            where = f"{where}, sheet {hit.sheet}"
         blocks.append(f"[{n}] ({where})\n{hit.text}")
     context = "\n\n".join(blocks) or "(no relevant sources found)"
 

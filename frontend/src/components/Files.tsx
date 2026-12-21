@@ -3,7 +3,7 @@ import { useState, type DragEvent } from 'react'
 import type { Doc, Upload } from '../types'
 import FireLoader from './FireLoader'
 
-const ACCEPT = '.md,.txt,.pdf,.docx'
+const ACCEPT = '.md,.txt,.pdf,.docx,.csv,.xlsx'
 
 interface Props {
   documents: Doc[]
@@ -38,7 +38,7 @@ export default function Files({ documents, loading, uploads, onUpload, onDelete,
         }`}
       >
         Drop files here or click to choose
-        <span className="mt-1 block font-mono text-[11px] text-muted">md · txt · pdf · docx</span>
+        <span className="mt-1 block font-mono text-[11px] text-muted">md · txt · pdf · docx · csv · xlsx</span>
         <input
           type="file"
           multiple
