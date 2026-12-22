@@ -105,3 +105,13 @@ def test_retrieve_empty_box_and_validation(client):
 
     assert client.post("/api/retrieve", json={"company_id": "unknown-id", "query": "hi"}).status_code == 404
     assert client.post("/api/retrieve", json={"company_id": empty_box, "query": "   "}).status_code == 422
+
+
+def test_system_prompt_enforces_conciseness_and_grounding():
+    from rag.pipeline import SYSTEM_PROMPT
+
+    assert "[1], [2]" in SYSTEM_PROMPT
+    assert "1–2 short sentences" in SYSTEM_PROMPT
+    assert "at most one short clarification" in SYSTEM_PROMPT
+    assert "never assume a similar item matches" in SYSTEM_PROMPT
+    assert "sources conflict" in SYSTEM_PROMPT

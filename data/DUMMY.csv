@@ -1,0 +1,12 @@
+﻿customer_id,customer_name,phone_number,email,city,country,preferred_language,customer_type,order_id,product_name,order_status,payment_status,latest_inquiry,preferred_contact_channel
+CUST-001,Meghla,BD-01723232323,meghla@dns.net,Dhaka,Bangladesh,Bangla,Retail,ORD-1001,Wireless Headset,Delivered,Paid,Product information,Email
+CUST-002,Tasneem,BD-01801010122,tasneem@yahoo.com,Gazipur,Bangladesh,English,Retail,ORD-1002,Bluetooth Speaker,Processing,Paid,Order status,Phone
+CUST-003,Mustafiz,BD-01900032346,mustafiz@gmail.com,Narayanganj,Bangladesh,Bangla-English,Wholesale,ORD-1003,Office Keyboard,Shipped,Paid,Delivery information,Email
+CUST-004,Shammi,BD-01634567890,shammi@gmail.com,Chattogram,Bangladesh,Bangla,Retail,ORD-1004,USB-C Charger,Pending,Unpaid,Payment inquiry,Chat
+CUST-005,Shoumik,BD-01345678901,shoumik@gmail.com,Sylhet,Bangladesh,English,Retail,ORD-1005,Laptop Stand,Delivered,Paid,Return policy,Phone
+CUST-006,Mahi,BD-01412345678,mahi1@dns.net,Rajshahi,Bangladesh,Bangla-English,Retail,ORD-1006,Wireless Mouse,Cancelled,Refund Pending,Refund status,Email
+CUST-007,Tawsif,BD-01598765432,tawsif.rahman@gmail.com,Khulna,Bangladesh,Bangla,Wholesale,ORD-1007,HDMI Cable,Delivered,Paid,Product compatibility,Chat
+CUST-008,Imrul,BD-01712398745,imrul12@yahoo.com,Cumilla,Bangladesh,English,Retail,ORD-1008,Power Bank,Processing,Unpaid,Payment confirmation,Email
+CUST-009,Zafor,BD-01812345556,zafor@gmail.com,Mymensingh,Bangladesh,Bangla-English,Retail,ORD-1009,USB Flash Drive,Shipped,Paid,Delivery delay,Phone
+CUST-010,Muntaha,BD-01991827364,muntaha@gmail.com,Barishal,Bangladesh,Bangla,Retail,ORD-1010,Webcam,Delivered,Paid,Warranty inquiry,Chat
+CUST-011,Sarah,BD-01632546576,sarah@gmail.com,Dhaka,Bangladesh,English,Wholesale,ORD-1011,Noise-Cancelling Earbuds,Processing,Paid,Product availability,Email
