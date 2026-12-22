@@ -95,13 +95,13 @@ def create_app(
     store = VectorStore(settings.storage_dir / "chroma")
     library = Library(registry, store, settings.storage_dir / "boxes")
 
-    app = FastAPI(title="VoiceNest-RAG", docs_url=None, redoc_url=None)
+    app = FastAPI(title="RAG", docs_url=None, redoc_url=None)
 
     @app.get("/docs", include_in_schema=False)
     def custom_swagger_ui() -> HTMLResponse:
         html = get_swagger_ui_html(
             openapi_url="/openapi.json",
-            title="VoiceNest-RAG — API Docs",
+            title="TIKTIKI — API Docs",
             swagger_ui_parameters={"docExpansion": "list", "defaultModelsExpandDepth": -1},
         )
         theme_css = """

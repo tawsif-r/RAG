@@ -1,11 +1,11 @@
-# VoiceNest-RAG
+# TIKTIKI: a multi-bottle RAG
 
-Multi-bottle Retrieval-Augmented Generation (RAG) FastAPI service used by VoiceNest. Files are grouped into **bottles** (one per company or knowledge domain), and queries are isolated to the selected bottle.
+Ask questions about your own documents. Files are grouped into **bottles** (one per company, client, or project), and a question is only ever answered from the bottle you are in. (The code calls them boxes.)
 
 - Supports `.md`, `.txt`, `.pdf`, `.docx`, `.csv`, and `.xlsx` uploads (generic schema-independent tabular parsing with multi-worksheet & Unicode support; unchanged files are skipped via SHA-256).
 - Answers stream with numbered citations.
 - Supports Gemini, OpenAI, Anthropic, or local Ollama answer models, with Gemini embeddings (`gemini-embedding-2`).
-- Includes interactive Swagger UI (**VoiceNest-RAG**) at `/docs`.
+- Includes interactive Swagger UI (**TIKTIKI**) at `/docs`.
 
 ---
 
