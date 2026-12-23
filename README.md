@@ -1,68 +1,96 @@
 # TIKTIKI: a multi-bottle RAG
 
-Ask questions about your own documents. Files are grouped into **bottles** (one per company, client or
-project), and a question is only ever answered from the bottle you are in. (The code calls them boxes.)
+Ask questions about your own documents. Files are grouped into **bottles** (one per company, client, or project), and a question is only ever answered from the bottle you are in. (The code calls them boxes.)
 
-- Upload `.md`, `.txt`, `.pdf` and `.docx` files. Unchanged files are skipped on re-upload.
-- Answers stream in with numbered citations you can open.
-- Answer models: Gemini, OpenAI, Anthropic or a local Ollama.
-- Embeddings: Gemini (`gemini-embedding-2`).
+- Supports `.md`, `.txt`, `.pdf`, `.docx`, `.csv`, and `.xlsx` uploads (generic schema-independent tabular parsing with multi-worksheet & Unicode support; unchanged files are skipped via SHA-256).
+- Answers stream with numbered citations.
+- Supports Gemini, OpenAI, Anthropic, or local Ollama answer models, with Gemini embeddings (`gemini-embedding-2`).
+- Includes interactive Swagger UI (**TIKTIKI**) at `/docs`.
+
+---
 
 ## Setup
 
-You need Python 3.11–3.14 (3.15 does not work yet), Node 22+, and a Gemini API key.
+Requires Python 3.11–3.14, Node 22+, and a `GEMINI_API_KEY`.
 
 ```bash
-python3.13 -m venv .venv
-.venv/bin/pip install -e 'backend[dev]'
+cd ~/Documents/"AI PROJECT"/speech_to_text/RAG
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e 'backend[dev]'
 npm --prefix frontend install
-echo 'GEMINI_API_KEY=your-key' > .env    # or type the key into the UI
+echo 'GEMINI_API_KEY=your-key' > .env
 ```
 
-## Run
+---
+
+## Run (Port `8080`)
 
 ```bash
-npm --prefix frontend run build
-.venv/bin/python -m rag          # open http://127.0.0.1:8000
+cd ~/Documents/"AI PROJECT"/speech_to_text/RAG
+source .venv/bin/activate
+.venv/bin/python -m rag
 ```
 
-While working on the UI, run `.venv/bin/python -m rag` and `npm --prefix frontend run dev` in two
-terminals and open http://127.0.0.1:5173.
+- **Web UI (Local):** `http://127.0.0.1:8080`
+- **Swagger UI (Local):** `http://127.0.0.1:8080/docs`
+- **Health Check:** `curl http://127.0.0.1:8080/api/health`
 
-Create a bottle, drop files into it, then ask. To try it, upload `data/books/alice_in_wonderland.md`.
+*(Optional trusted LAN access: set `RAG_HOST=0.0.0.0` and `RAG_ALLOWED_HOSTS=<YOUR_LAN_IP>,0.0.0.0` in `RAG/.env`, and allow port `8080/tcp` in `ufw`: `sudo ufw allow 8080/tcp`. Only do this on a trusted network because RAG has no login.)*
+
+While developing the frontend UI, run `.venv/bin/python -m rag` and `npm --prefix frontend run dev` in two terminals and open `http://127.0.0.1:5173`.
+
+---
+
+## Quick API Examples (Swagger & `curl`)
+
+- Get your `company_id` values from `GET /api/boxes`.
+
+```bash
+# 1. Health check
+curl http://127.0.0.1:8080/api/health
+
+# 2. List bottles (get company_id values)
+curl http://127.0.0.1:8080/api/boxes
+
+# 3. Retrieve context (JSON)
+curl -X POST http://127.0.0.1:8080/api/retrieve \
+  -H "Content-Type: application/json" \
+  -d '{
+    "company_id": "<YOUR_COMPANY_ID>",
+    "query": "Do you offer any special discounts on Samsung Galaxy S24?",
+    "language": "en",
+    "top_k": 3
+  }'
+```
+
+*(In Swagger UI at `http://127.0.0.1:8080/docs`, use **`POST /api/retrieve`** and paste the JSON body above.)*
+
+---
 
 ## Settings
 
-Optional, in `.env` or the environment:
+Optional environment variables in `RAG/.env`:
 
 | Variable | Default | Meaning |
 |---|---|---|
 | `GEMINI_API_KEY` | none | Used for embeddings and Gemini answers if the UI sends no key |
-| `RAG_STORAGE_DIR` | `./storage` | Where bottles, files and vectors are kept |
+| `RAG_STORAGE_DIR` | `./storage` | Where bottles, files, and vectors are kept |
 | `RAG_TOP_K` | `6` | Passages sent to the model |
 | `RAG_MIN_SCORE` | none | Drop passages below this cosine similarity |
-| `RAG_PORT` | `8000` | Backend port |
+| `RAG_HOST` | `127.0.0.1` | Backend bind host (set `0.0.0.0` in `.env` for trusted LAN access) |
+| `RAG_PORT` | `8080` | Backend HTTP port |
+| `RAG_ALLOWED_HOSTS` | none | Comma-separated extra hosts allowed by `TrustedHostMiddleware` & CORS origin check |
 | `OLLAMA_HOST` | `http://127.0.0.1:11434` | Ollama address |
 
-## Privacy and limits
-
-- This is a single-user app with **no login**. It listens on `127.0.0.1` only; do not expose it.
-- Keys typed in the UI stay in that browser tab and are not saved by the server.
-- Document text and questions are sent to Google for embedding, and to whichever provider answers.
-  On Gemini's free tier Google may use this content to improve its products, so use a paid key for
-  confidential documents.
-- The free tier embeds about 100 chunks per minute, so large files take a while (a 170 KB book took
-  about 3 minutes).
-- Scanned PDFs (images of text) are not supported.
+---
 
 ## Tests
 
 ```bash
-.venv/bin/pytest backend            # offline
-.venv/bin/pytest backend -m live    # real Gemini calls
-npm --prefix frontend test
-.venv/bin/python eval/run_eval.py   # retrieval quality on the sample book
+cd ~/Documents/"AI PROJECT"/speech_to_text/RAG/backend
+../.venv/bin/pytest -q               # offline unit & API tests
+../.venv/bin/pytest -m live          # real Gemini API calls
+npm --prefix ../frontend test
+../.venv/bin/python ../eval/run_eval.py
 ```
-
-Plans and progress are in [docs/PLANS.md](docs/PLANS.md). To contribute, see
-[Contributions.md](Contributions.md).

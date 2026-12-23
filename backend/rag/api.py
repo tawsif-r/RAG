@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 from collections.abc import Iterator
 from dataclasses import asdict
 from typing import Annotated, Literal
@@ -9,7 +10,8 @@ from urllib.parse import urlsplit
 
 from fastapi import FastAPI, Header, Request, UploadFile
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.openapi.docs import get_swagger_ui_html
+from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, StringConstraints
 
@@ -25,6 +27,15 @@ from rag.store import VectorStore
 log = logging.getLogger("rag")
 
 LOCAL_HOSTS = ["localhost", "127.0.0.1", "testserver"]
+
+
+def _allowed_hosts() -> list[str]:
+    extra = [
+        host.strip()
+        for host in os.environ.get("RAG_ALLOWED_HOSTS", "").split(",")
+        if host.strip()
+    ]
+    return list(dict.fromkeys([*LOCAL_HOSTS, *extra]))
 
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
 Key = Annotated[str | None, Header()]
@@ -84,17 +95,55 @@ def create_app(
     store = VectorStore(settings.storage_dir / "chroma")
     library = Library(registry, store, settings.storage_dir / "boxes")
 
-    app = FastAPI(title="RAG")
+    app = FastAPI(title="RAG", docs_url=None, redoc_url=None)
+
+    @app.get("/docs", include_in_schema=False)
+    def custom_swagger_ui() -> HTMLResponse:
+        html = get_swagger_ui_html(
+            openapi_url="/openapi.json",
+            title="TIKTIKI — API Docs",
+            swagger_ui_parameters={"docExpansion": "list", "defaultModelsExpandDepth": -1},
+        )
+        theme_css = """
+        <style>
+          body { background: #0b0d17 !important; color: #f4f5ff !important; font-family: Inter, system-ui, sans-serif !important; }
+          .swagger-ui, .swagger-ui .info .title, .swagger-ui .opblock-tag, .swagger-ui .opblock-summary-description,
+          .swagger-ui .opblock-summary-path, .swagger-ui .opblock-summary-path span, .swagger-ui .opblock-summary-path__deprecated,
+          .swagger-ui .parameter__name, .swagger-ui table thead tr th, .swagger-ui table tbody tr td,
+          .swagger-ui .response-col_status, .swagger-ui .tab li, .swagger-ui .tab li button.tablinks,
+          .swagger-ui label, .swagger-ui .opblock-description-wrapper p, .swagger-ui .renderedMarkdown p,
+          .swagger-ui .opblock-section-header h4, .swagger-ui .response-col_links, .swagger-ui .model-title { color: #f4f5ff !important; }
+          .swagger-ui .info p, .swagger-ui .parameter__type, .swagger-ui .response-col_description,
+          .swagger-ui .parameter__in, .swagger-ui .prop-type, .swagger-ui .model { color: #c7cbe6 !important; }
+          .swagger-ui svg.arrow, .swagger-ui .expand-operation svg, .swagger-ui .copy-to-clipboard button svg { fill: #f4f5ff !important; }
+          .swagger-ui .topbar { background: #131625 !important; border-bottom: 1px solid #292e45; padding: 10px 0; }
+          .swagger-ui .topbar .download-url-wrapper input { background: #0b0d17 !important; color: #f4f5ff !important; border: 1px solid #292e45 !important; }
+          .swagger-ui .topbar .download-url-wrapper .download-url-button { background: #a78bfa !important; color: #0b0d17 !important; border: none !important; }
+          .swagger-ui .scheme-container { background: #131625 !important; border-bottom: 1px solid #292e45; box-shadow: none !important; }
+          .swagger-ui .opblock { background: #131625 !important; border: 1px solid #292e45 !important; border-radius: 10px !important; box-shadow: 0 8px 30px rgba(0,0,0,0.25) !important; }
+          .swagger-ui .opblock .opblock-section-header { background: #1b2033 !important; border-bottom: 1px solid #292e45 !important; }
+          .swagger-ui .opblock-summary-method { border-radius: 6px !important; }
+          .swagger-ui .btn { color: #f4f5ff !important; border-color: #3b4261 !important; background: #1b2033 !important; }
+          .swagger-ui .btn.execute { background: #a78bfa !important; color: #0b0d17 !important; border-color: #a78bfa !important; font-weight: 600; }
+          .swagger-ui .btn.authorize { color: #22d3ee !important; border-color: #22d3ee !important; }
+          .swagger-ui textarea, .swagger-ui input[type=text], .swagger-ui select { background: #0b0d17 !important; color: #f4f5ff !important; border: 1px solid #292e45 !important; border-radius: 6px !important; }
+          .swagger-ui .microlight, .swagger-ui pre.example, .swagger-ui .highlight-code pre { background: #0b0d17 !important; color: #e2e8f0 !important; border: 1px solid #292e45 !important; border-radius: 8px !important; }
+        </style>
+        """
+        body = bytes(html.body).decode("utf-8").replace("</head>", f"{theme_css}</head>", 1)
+        return HTMLResponse(content=body, status_code=200)
+
+    allowed_hosts = _allowed_hosts()
 
     @app.middleware("http")
     async def local_origin_only(request: Request, call_next):
         # Stops other websites open in the browser from calling this server.
         origin = request.headers.get("origin")
-        if origin and urlsplit(origin).hostname not in LOCAL_HOSTS:
+        if origin and urlsplit(origin).hostname not in allowed_hosts:
             return JSONResponse({"detail": "Origin not allowed."}, status_code=403)
         return await call_next(request)
 
-    app.add_middleware(TrustedHostMiddleware, allowed_hosts=LOCAL_HOSTS)
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=allowed_hosts)
 
     @app.exception_handler(RagError)
     async def rag_error(request: Request, error: RagError):
