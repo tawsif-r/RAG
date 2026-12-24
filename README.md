@@ -14,7 +14,7 @@ Ask questions about your own documents. Files are grouped into **bottles** (one 
 Requires Python 3.11–3.14, Node 22+, and a `GEMINI_API_KEY`.
 
 ```bash
-cd ~/Documents/"AI PROJECT"/speech_to_text/RAG
+cd ~/Documents/voicenest/RAG
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -e 'backend[dev]'
@@ -27,7 +27,7 @@ echo 'GEMINI_API_KEY=your-key' > .env
 ## Run (Port `8080`)
 
 ```bash
-cd ~/Documents/"AI PROJECT"/speech_to_text/RAG
+cd ~/Documents/voicenest/RAG
 source .venv/bin/activate
 .venv/bin/python -m rag
 ```
@@ -88,7 +88,7 @@ Optional environment variables in `RAG/.env`:
 ## Tests
 
 ```bash
-cd ~/Documents/"AI PROJECT"/speech_to_text/RAG/backend
+cd ~/Documents/voicenest/RAG/backend
 ../.venv/bin/pytest -q               # offline unit & API tests
 ../.venv/bin/pytest -m live          # real Gemini API calls
 npm --prefix ../frontend test
