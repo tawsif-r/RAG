@@ -420,9 +420,11 @@ Examples:
 
 ### 9.4.2 Post-Delivery Return and Exchange Windows
 
-**[Illustrative Company Policy]**
+**[Company Policy]**
 
-A business may adopt a 7-day return or exchange window from delivery for eligible situations, such as:
+A customer must ask for a return or exchange within **3 days of delivery**. The delivery day is day 0, and day 3 is the last day to ask. After day 3, a return or exchange is not accepted under this policy. A customer who disagrees can speak to a human agent.
+
+Eligible situations include:
 
 - Defective products.
 - Damaged products.
@@ -450,6 +452,8 @@ Businesses may restrict change-of-mind returns for certain categories, including
 - Perishable food.
 - Digital vouchers.
 - Custom-made or personalized products.
+
+**[Company Policy]** Sensitive products cannot be returned or exchanged without proper proof, such as photos or an unboxing video that shows the problem. A human agent checks the proof before any return or exchange is accepted.
 
 However, a non-returnable label does not automatically remove applicable consumer protections where an item is defective, damaged, misrepresented, or otherwise subject to a legal remedy.
 
