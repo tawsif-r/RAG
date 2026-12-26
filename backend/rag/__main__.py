@@ -11,7 +11,7 @@ def main() -> None:
     load_dotenv(REPO_ROOT / ".env")
     # Default to loopback only (no login). Override RAG_HOST/RAG_ALLOWED_HOSTS in .env for trusted LAN access.
     host = os.environ.get("RAG_HOST", "127.0.0.1").strip() or "127.0.0.1"
-    port = int(os.environ.get("RAG_PORT", "8080"))
+    port = int(os.environ.get("RAG_PORT", "8090"))
     uvicorn.run(create_app(), host=host, port=port)
 
 

@@ -2,7 +2,7 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-const backend = `http://127.0.0.1:${process.env.RAG_PORT ?? 8080}`
+const backend = `http://127.0.0.1:${process.env.RAG_PORT ?? 8090}`
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
